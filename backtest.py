@@ -90,23 +90,38 @@ def run_factor_regression(
 
 
 def plot_cumulative_returns(ret_df: pd.DataFrame, save_path: str):
-    """累積リターンのプロット（論文図2相当）"""
-    fig, ax = plt.subplots(figsize=(12, 6))
+    """累積リターンのプロット（論文図2と同スケール）
+    Y軸: 累積リターン（小数、0=0%、20=2000%）
+    X軸: 2010〜2025年
+    """
+    fig, ax = plt.subplots(figsize=(8, 5))
 
-    colors = {"MOM": "gray", "PCA_PLAIN": "blue", "PCA_SUB": "red", "DOUBLE": "orange"}
-    labels = {"MOM": "MOM", "PCA_PLAIN": "PCA PLAIN", "PCA_SUB": "PCA SUB", "DOUBLE": "DOUBLE"}
+    # 論文と同じ色・ラベル・線スタイル
+    styles = {
+        "MOM":       dict(color="gray",   linestyle="-",  linewidth=1.2, label="MOM"),
+        "PCA_PLAIN": dict(color="blue",   linestyle="--", linewidth=1.2, label="PCA PLAIN"),
+        "PCA_SUB":   dict(color="red",    linestyle="-",  linewidth=1.8, label="PCA SUB"),
+        "DOUBLE":    dict(color="orange", linestyle="-.", linewidth=1.2, label="DOUBLE"),
+    }
 
     for col in ret_df.columns:
-        cum = (1 + ret_df[col].dropna()).cumprod() - 1
-        ax.plot(cum.index, cum.values * 100, label=labels.get(col, col),
-                color=colors.get(col, "black"), linewidth=1.5)
+        r = ret_df[col].dropna()
+        # 累積リターン（小数: 1.0 = 100%, 20.0 = 2000%）
+        cum = (1 + r).cumprod() - 1
+        ax.plot(cum.index, cum.values, **styles.get(col, dict(label=col)))
 
-    ax.set_xlabel("Date")
-    ax.set_ylabel("Cumulative Return (%)")
-    ax.set_title("Cumulative Returns of Lead-Lag Strategies (JP-US Sector ETF)")
-    ax.legend()
+    # 論文と同じ軸範囲
+    ax.set_xlim(pd.Timestamp("2010-01-01"), pd.Timestamp("2026-01-01"))
+    ax.set_ylim(-1, 22)
+    ax.set_yticks([0, 5, 10, 15, 20])
+
+    ax.set_xlabel("Date", fontsize=11)
+    ax.set_ylabel("Cumulative Return", fontsize=11)
+    ax.set_title("Cumulative Returns of Lead-Lag Strategies\n(JP-US Sector ETF, 2010–2025)", fontsize=11)
+    ax.legend(fontsize=10)
+    ax.xaxis.set_major_locator(mdates.YearLocator(2))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
-    ax.grid(True, alpha=0.3)
+    ax.grid(True, alpha=0.3, linestyle=":")
     plt.tight_layout()
     plt.savefig(save_path, dpi=150)
     plt.close()
