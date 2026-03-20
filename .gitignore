@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+
+# データファイル（大容量）
+results/us_open.csv
+results/us_close.csv
+results/jp_open.csv
+results/jp_close.csv
+results/common_dates.csv
+results/strategy_returns.csv
