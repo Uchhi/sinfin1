@@ -111,7 +111,7 @@ def plot_cumulative_returns(ret_df: pd.DataFrame, save_path: str):
         ax.plot(cum.index, cum.values, **styles.get(col, dict(label=col)))
 
     # 論文と同じ軸範囲
-    ax.set_xlim(pd.Timestamp("2010-01-01"), pd.Timestamp("2026-01-01"))
+    ax.set_xlim(pd.Timestamp("2015-01-01"), pd.Timestamp("2026-01-01"))
     ax.set_ylim(-1, 22)
     ax.set_yticks([0, 5, 10, 15, 20])
 
